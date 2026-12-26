@@ -4,15 +4,8 @@ export const cleanPhone = (value) => value.replace(/[\s-]/g, "");
 
 export const isPhone = (value) => /^\+?\d{8,15}$/.test(cleanPhone(value));
 
-// Luhn checksum used by real card numbers.
-export function isCardNumber(value) {
-  if (!/^\d{13,19}$/.test(value)) return false;
-  const sum = [...value].reverse().reduce((total, char, index) => {
-    const digit = Number(char) * (index % 2 ? 2 : 1);
-    return total + (digit > 9 ? digit - 9 : digit);
-  }, 0);
-  return sum % 10 === 0;
-}
+// Any 13-19 digit number, same rule as the server and the database.
+export const isCardNumber = (value) => /^\d{13,19}$/.test(value);
 
 // Value of <input type="month">: a card is valid until the end of that month.
 export function isFutureMonth(value) {

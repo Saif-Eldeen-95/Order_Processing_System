@@ -53,6 +53,7 @@ CREATE TABLE users (
     role               ENUM('Customer','Admin') NOT NULL DEFAULT 'Customer',
     credit_card_number VARCHAR(19),
     expiry_date        DATE,
+    CONSTRAINT uq_card     UNIQUE (credit_card_number),
     CONSTRAINT chk_email   CHECK (email LIKE '%_@_%._%'),
     CONSTRAINT chk_card    CHECK (credit_card_number REGEXP '^[0-9]{13,19}$'),
     CONSTRAINT chk_card_ex CHECK ((credit_card_number IS NULL) = (expiry_date IS NULL)),
@@ -107,4 +108,3 @@ CREATE TABLE cart (
     FOREIGN KEY (user_id)   REFERENCES users(user_id) ON DELETE CASCADE,
     FOREIGN KEY (book_isbn) REFERENCES book(isbn) ON DELETE CASCADE
 );
-

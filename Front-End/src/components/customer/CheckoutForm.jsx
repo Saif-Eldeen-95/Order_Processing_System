@@ -7,7 +7,7 @@ const digits = (value) => value.replace(/\s/g, "");
 
 function validate(v) {
   const errors = {};
-  if (!isCardNumber(digits(v.card))) errors.card = "Enter a valid card number.";
+  if (!isCardNumber(digits(v.card))) errors.card = "Card number must be 13 to 19 digits.";
   if (!isFutureMonth(v.expiry)) errors.expiry = "Enter a date that hasn't expired.";
   return errors;
 }

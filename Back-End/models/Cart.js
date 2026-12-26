@@ -122,13 +122,34 @@ async function checkout(userId, card, expiry) {
             }
         }
 
-                // Save the card; trg_corder_before_insert checks it
-        await connection.execute(
-            `UPDATE users
-             SET credit_card_number = ?, expiry_date = LAST_DAY(?)
-             WHERE user_id = ?`,
-            [card, `${expiry}-01`, userId]
+        // Reject a card that already belongs to another account
+        const [existingCard] = await connection.execute(
+            `SELECT user_id
+             FROM users
+             WHERE credit_card_number = ? AND user_id <> ?
+             FOR UPDATE`,
+            [card, userId]
         );
+
+        if (existingCard.length > 0) {
+            throw new Error("This card is already registered to another account.");
+        }
+
+        // Save the card; trg_corder_before_insert checks it
+        // uq_card also rejects a card that belongs to another account on concurrent checkouts
+        try {
+            await connection.execute(
+                `UPDATE users
+                 SET credit_card_number = ?, expiry_date = LAST_DAY(?)
+                 WHERE user_id = ?`,
+                [card, `${expiry}-01`, userId]
+            );
+        } catch (error) {
+            if (error.code === "ER_DUP_ENTRY") {
+                throw new Error("This card is already registered to another account.");
+            }
+            throw error;
+        }
 
         const [orderResult] = await connection.execute(
             "INSERT INTO customer_order (user_id) VALUES (?)",
