@@ -22,6 +22,42 @@ exports.getPendingPublisherOrders = async (req, res) => {
     }
 };
 
+exports.createPublisherOrder = async (req, res) => {
+    const { publisherId, items } = req.body;
+
+    if (!Number.isInteger(Number(publisherId)) || Number(publisherId) <= 0 ||
+        !Array.isArray(items) || items.length === 0) {
+        return res.status(400).json({
+            message: "Select a publisher and at least one book."
+        });
+    }
+
+    const seen = new Set();
+    for (const item of items) {
+        const quantity = Number(item.quantity);
+        if (!item.isbn || !Number.isInteger(quantity) || quantity <= 0 || seen.has(item.isbn)) {
+            return res.status(400).json({
+                message: "Each book must be selected once with a positive whole-number quantity."
+            });
+        }
+        seen.add(item.isbn);
+    }
+
+    try {
+        const id = await Order.createPublisherOrder(Number(publisherId), items.map((item) => ({
+            isbn: item.isbn,
+            quantity: Number(item.quantity)
+        })));
+
+        res.status(201).json({ id, status: "Pending" });
+    } catch (error) {
+        const status = error.sqlState === "45000" || error.code === "ER_NO_REFERENCED_ROW_2"
+            ? 400
+            : 500;
+        res.status(status).json({ message: error.message });
+    }
+};
+
 exports.confirmPublisherOrder = async (req, res) => {
     try {
         const found = await Order.confirmPublisherOrder(
