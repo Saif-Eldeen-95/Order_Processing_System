@@ -58,6 +58,34 @@ async function getPendingPublisherOrders() {
     return rows;
 }
 
+async function createPublisherOrder(publisherId, items) {
+    const connection = await db.getConnection();
+
+    try {
+        await connection.beginTransaction();
+
+        const [orderResult] = await connection.execute(
+            "INSERT INTO publisher_order (pub_id, status) VALUES (?, 'Pending')",
+            [publisherId]
+        );
+
+        for (const item of items) {
+            await connection.execute(
+                "INSERT INTO pub_order_item (porder_id, book_isbn, quantity) VALUES (?, ?, ?)",
+                [orderResult.insertId, item.isbn, item.quantity]
+            );
+        }
+
+        await connection.commit();
+        return orderResult.insertId;
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+    } finally {
+        connection.release();
+    }
+}
+
 async function confirmPublisherOrder(orderId, adminId) {
     const [result] = await db.execute(
         `UPDATE publisher_order
@@ -72,5 +100,6 @@ async function confirmPublisherOrder(orderId, adminId) {
 module.exports = {
     getCustomerOrders,
     getPendingPublisherOrders,
+    createPublisherOrder,
     confirmPublisherOrder
 };
