@@ -8,6 +8,7 @@ import {
 import { useAsync } from "../../utils/useAsync";
 import Message from "../common/Message";
 import PendingOrdersTable from "./PendingOrdersTable";
+import "../../styles/Puborder.css";
 
 export default function PublisherOrders() {
   const [orders, reload] = useAsync(getPendingPublisherOrders, []);
@@ -97,10 +98,10 @@ export default function PublisherOrders() {
       <Message type={message.type}>{message.text}</Message>
 
       <section className="card" style={{ marginBottom: "1.5rem", padding: "1rem" }}>
-        <h3>Create Publisher Order</h3>
+        <h3 className="pub_order_h3">Create Publisher Order</h3>
         <form onSubmit={handleCreate}>
           <div className="form-group">
-            <label htmlFor="publisher-order-publisher">Publisher</label>
+            <label className="pub_label" htmlFor="publisher-order-publisher">Publisher</label>
             <select
               id="publisher-order-publisher"
               className="form-control"
@@ -154,7 +155,7 @@ export default function PublisherOrders() {
         </form>
       </section>
 
-      <h3>Pending Publisher Orders</h3>
+      <h3 className="pub_order_h3">Pending Publisher Orders</h3>
       <PendingOrdersTable orders={orders} onConfirm={handleConfirm} />
     </>
   );
