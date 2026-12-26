@@ -57,3 +57,8 @@
     background: var(--orange);
     border: 1px solid var(--orange);
 }
+
+.su-form input,
+.su-form textarea {
+    color: black;
+}

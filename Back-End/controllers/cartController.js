@@ -62,14 +62,15 @@ exports.removeFromCart = async (req, res) => {
 exports.checkout = async (req, res) => {
     if (!checkUser(req, res)) return;
 
-    try {
     const { card, expiry } = req.body || {};
     const now = new Date();
     const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
-    if (!/^\d{13,19}$/.test(card) ||
+    if (
+        !/^\d{13,19}$/.test(card) ||
         !/^\d{4}-(0[1-9]|1[0-2])$/.test(expiry) ||
-        expiry < thisMonth) {
+        expiry < thisMonth
+    ) {
         return res.status(400).json({
             message: "Enter a valid card number and expiry date."
         });
@@ -77,12 +78,8 @@ exports.checkout = async (req, res) => {
 
     try {
         const order = await Cart.checkout(req.params.userId, card, expiry);
-        res.status(201).json(order);
+        return res.status(201).json(order);
     } catch (error) {
-        res.status(400).json({ message: error.message });
-    }
-        res.status(201).json(order);
-    } catch (error) {
-        res.status(400).json({ message: error.message });
+        return res.status(400).json({ message: error.message });
     }
 };

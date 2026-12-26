@@ -17,9 +17,9 @@ export default function ShoppingCart({ user }) {
     reload();
   }
 
-  async function handlePay() {
+  async function handlePay(paymentDetails) {
     try {
-      const order = await checkout(user.id);
+      const order = await checkout(user.id, paymentDetails);
       setMessage({ type: "success", text: `Order ${order.id} placed successfully.` });
     } catch (err) {
       setMessage({ type: "error", text: err.message });

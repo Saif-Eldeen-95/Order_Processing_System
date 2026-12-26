@@ -97,6 +97,7 @@ export default function SignupForm({ onSuccess, onBack }) {
         label="Shipping address"
         as="textarea"
         rows={3}
+        className="shippingAddress"
         autoComplete="street-address"
         maxLength={255}
         {...bind("shippingAddress")}

@@ -1,2 +1,7 @@
 Back-End/node_modules/
 Back-End/.env
+Back-End/.env.local
+Front-End/node_modules/
+Front-End/.env
+Front-End/.env.local
+Front-End/dist/

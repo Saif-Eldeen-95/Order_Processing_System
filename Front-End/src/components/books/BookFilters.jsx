@@ -13,6 +13,12 @@ export default function BookFilters({ onSearch }) {
     onSearch(values);
   }
 
+  function handleCategoryChange(e) {
+    const next = { ...values, category: e.target.value };
+    setValues(next);
+    onSearch(next);
+  }
+
   function handleClear() {
     setValues(EMPTY);
     onSearch(EMPTY);
@@ -24,10 +30,15 @@ export default function BookFilters({ onSearch }) {
       <Field label="Title" {...bind("title")} />
       <Field label="Author" {...bind("author")} />
       <Field label="Publisher" {...bind("publisher")} />
-      <Field label="Category" as="select" {...bind("category")}>
+      <Field
+        label="Category"
+        as="select"
+        {...bind("category")}
+        onChange={handleCategoryChange}
+      >
         <option value="">All</option>
         {CATEGORIES.map((category) => (
-          <option key={category}>{category}</option>
+          <option key={category} value={category}>{category}</option>
         ))}
       </Field>
       <Field label="Year" type="number" {...bind("year")} />
