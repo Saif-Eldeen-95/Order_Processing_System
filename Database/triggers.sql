@@ -10,7 +10,18 @@ BEGIN
     END IF;
 END$$
 
--- 2) New publisher orders start as Pending
+-- 2) Auto order when stock drops below threshold (constant quantity = 20)
+CREATE TRIGGER trg_book_after_update AFTER UPDATE ON book
+FOR EACH ROW
+BEGIN
+    IF OLD.stock_quantity >= OLD.threshold AND NEW.stock_quantity < NEW.threshold THEN
+        INSERT INTO publisher_order (pub_id) VALUES (NEW.pub_id);
+        INSERT INTO pub_order_item (porder_id, book_isbn, quantity)
+        VALUES (LAST_INSERT_ID(), NEW.isbn, 20);
+    END IF;
+END$$
+
+-- 3) New publisher orders start as Pending
 CREATE TRIGGER trg_porder_before_insert BEFORE INSERT ON publisher_order
 FOR EACH ROW
 BEGIN
@@ -19,7 +30,7 @@ BEGIN
     END IF;
 END$$
 
--- 3) Only an Admin confirms; a confirmed order is locked
+-- 4) Only an Admin confirms; a confirmed order is locked
 CREATE TRIGGER trg_porder_before_update BEFORE UPDATE ON publisher_order
 FOR EACH ROW
 BEGIN
@@ -32,7 +43,7 @@ BEGIN
     END IF;
 END$$
 
--- 4) On confirmation add the quantity to stock
+-- 5) On confirmation add the quantity to stock
 CREATE TRIGGER trg_porder_after_update AFTER UPDATE ON publisher_order
 FOR EACH ROW
 BEGIN
@@ -43,7 +54,7 @@ BEGIN
     END IF;
 END$$
 
--- 5) Ordered book must belong to the order's publisher
+-- 6) Ordered book must belong to the order's publisher
 CREATE TRIGGER trg_poi_before_insert BEFORE INSERT ON pub_order_item
 FOR EACH ROW
 BEGIN
@@ -53,7 +64,7 @@ BEGIN
     END IF;
 END$$
 
--- 6) Only customers have carts and orders
+-- 7) Only customers have carts and orders
 CREATE TRIGGER trg_cart_before_insert BEFORE INSERT ON cart
 FOR EACH ROW
 BEGIN
@@ -71,7 +82,7 @@ BEGIN
     END IF;
 END$$
 
--- 7) Checkout: save current price, then deduct stock
+-- 8) Checkout: save current price, then deduct stock
 CREATE TRIGGER trg_coi_before_insert BEFORE INSERT ON cust_order_item
 FOR EACH ROW
 BEGIN
